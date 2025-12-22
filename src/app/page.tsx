@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
 import Header from '@/components/chubby-moji/header';
 import PhotoUpload from '@/components/chubby-moji/photo-upload';
 import StickerDisplay from '@/components/chubby-moji/sticker-display';
@@ -11,30 +12,47 @@ import { useToast } from '@/hooks/use-toast';
 type AppState = 'initial' | 'loading' | 'generated';
 
 export default function Home() {
-  const [appState, setAppState] = useState<AppState>('initial');
-  const [sticker, setSticker] = useState<string>('');
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const stickerParam = searchParams.get('sticker');
+  
+  const getInitialState = (): AppState => {
+    if (stickerParam) {
+      return 'generated';
+    }
+    return 'initial';
+  };
+
+  const [appState, setAppState] = useState<AppState>(getInitialState());
+  const [sticker, setSticker] = useState<string>(stickerParam || '');
+  const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
 
   const handleGenerateSticker = async (photoDataUri: string) => {
     setAppState('loading');
-    const result = await generateStickerAction(photoDataUri);
+    startTransition(async () => {
+      const result = await generateStickerAction(photoDataUri);
 
-    if (result.error || !result.sticker) {
-      toast({
-        title: 'Oh no! Something went wrong.',
-        description: result.error || "We couldn't generate your sticker. Please try another photo.",
-        variant: 'destructive',
-      });
-      setAppState('initial');
-    } else {
-      setSticker(result.sticker);
-      setAppState('generated');
-    }
+      if (result.error || !result.sticker) {
+        toast({
+          title: 'Oh no! Something went wrong.',
+          description: result.error,
+          variant: 'destructive',
+        });
+        setAppState('initial');
+        router.push('/');
+      } else {
+        setSticker(result.sticker);
+        setAppState('generated');
+        router.push(`/?sticker=${encodeURIComponent(result.sticker)}`);
+      }
+    });
   };
 
   const handleStartOver = () => {
     setAppState('initial');
     setSticker('');
+    router.push('/');
   };
 
   const renderContent = () => {
