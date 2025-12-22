@@ -1,7 +1,7 @@
 'use server';
 
 /**
- * @fileOverview Generates a 9x9 grid of mood stickers from a user-uploaded photo.
+ * @fileOverview Generates a 3x3 grid of mood stickers from a user-uploaded photo.
  *
  * - generateMoodStickers - A function that generates the mood sticker grid.
  * - GenerateMoodStickersInput - The input type for the generateMoodStickers function.
@@ -21,80 +21,6 @@ const Moods = [
   'loved',
   'annoyed',
   'cheerful',
-  'surprised',
-  'sleepy',
-  'excited',
-  'silly',
-  'worried',
-  'disgusted',
-  'hopeful',
-  'grateful',
-  'brave',
-  'calm',
-  'goofy',
-  'mischievous',
-  'shocked',
-  'curious',
-  'determined',
-  'relaxed',
-  'romantic',
-  'energetic',
-  'stubborn',
-  'sarcastic',
-  'shy',
-  'nostalgic',
-  'peaceful',
-  'optimistic',
-  'pessimistic',
-  'dramatic',
-  'mysterious',
-  'whimsical',
-  'rebellious',
-  'impatient',
-  'forgetful',
-  'daring',
-  'cozy',
-  'comical',
-  'clever',
-  'bitter',
-  'absurd',
-  'adventurous',
-  'gleeful',
-  'gloomy',
-  'graceful',
-  'grumpy',
-  'guilty',
-  'hyper',
-  'hysterical',
-  'icy',
-  'idealistic',
-  'insecure',
-  'insulting',
-  'intense',
-  'intrigued',
-  'irritable',
-  'isolated',
-  'jolly',
-  'joyful',
-  'judgmental',
-  'jumpy',
-  'kind',
-  'kooky',
-  'lethargic',
-  'lively',
-  'lonely',
-  'lost',
-  'lucky',
-  'mad',
-  'manic',
-  'melancholy',
-  'merry',
-  'mindful',
-  'needy',
-  'nervous',
-  'noisy',
-  'numb',
-  'nutty',
 ];
 
 const GenerateMoodStickersInputSchema = z.object({
@@ -107,7 +33,7 @@ const GenerateMoodStickersInputSchema = z.object({
 export type GenerateMoodStickersInput = z.infer<typeof GenerateMoodStickersInputSchema>;
 
 const GenerateMoodStickersOutputSchema = z.object({
-  stickerGrid: z.array(z.string()).describe('An array of 81 data URIs representing the 9x9 grid of mood stickers.'),
+  stickerGrid: z.array(z.string()).describe('An array of 9 data URIs representing the 3x3 grid of mood stickers.'),
 });
 export type GenerateMoodStickersOutput = z.infer<typeof GenerateMoodStickersOutputSchema>;
 
@@ -129,15 +55,16 @@ const generateMoodStickersFlow = ai.defineFlow(
     outputSchema: GenerateMoodStickersOutputSchema,
   },
   async input => {
-    const stickerGrid: string[] = [];
-    for (let i = 0; i < 81; i++) {
-      const mood = Moods[i];
-      const {output} = await generateMoodStickerPrompt({
+    const stickerPromises = Moods.map(mood =>
+      generateMoodStickerPrompt({
         photoDataUri: input.photoDataUri,
         mood: mood,
-      });
-      stickerGrid.push(output!.stickerDataUri);
-    }
+      })
+    );
+
+    const stickerResults = await Promise.all(stickerPromises);
+    const stickerGrid = stickerResults.map(result => result.output!.stickerDataUri);
+
     return {stickerGrid};
   }
 );

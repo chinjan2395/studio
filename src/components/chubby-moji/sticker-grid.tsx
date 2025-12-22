@@ -27,23 +27,25 @@ export default function StickerGrid({ stickers, onStartOver }: StickerGridProps)
       if (!ctx) return null;
 
       const firstImage = await new Promise<HTMLImageElement>((resolve, reject) => {
-        const img = new Image();
+        const img = new window.Image();
         img.onload = () => resolve(img);
         img.onerror = reject;
+        img.crossOrigin = 'anonymous';
         img.src = stickers[0];
       });
       const stickerSize = firstImage.width;
       const gap = Math.round(stickerSize * 0.05);
-      const cols = 9;
+      const cols = 3;
       canvas.width = cols * stickerSize + (cols - 1) * gap;
       canvas.height = cols * stickerSize + (cols - 1) * gap;
       ctx.fillStyle = 'white';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       const imagePromises = stickers.map(src => new Promise<HTMLImageElement>((resolve, reject) => {
-        const img = new Image();
+        const img = new window.Image();
         img.onload = () => resolve(img);
         img.onerror = reject;
+        img.crossOrigin = 'anonymous';
         img.src = src;
       }));
       
@@ -70,6 +72,7 @@ export default function StickerGrid({ stickers, onStartOver }: StickerGridProps)
         });
       }
     } catch (error) {
+        console.error('Error generating grid image:', error);
         toast({ title: 'Error processing grid', description: 'Could not create the grid image.', variant: 'destructive' });
         return null;
     } finally {
@@ -120,14 +123,14 @@ export default function StickerGrid({ stickers, onStartOver }: StickerGridProps)
       </div>
       <Card className="shadow-lg bg-card/50">
         <CardContent className="p-2 sm:p-4">
-          <div className="grid grid-cols-9 gap-1 sm:gap-2">
+          <div className="grid grid-cols-3 gap-1 sm:gap-2">
             {stickers.map((sticker, index) => (
               <div
                 key={index}
                 className="aspect-square relative rounded-md overflow-hidden cursor-pointer transform transition-transform duration-200 hover:scale-125 hover:z-10 shadow-md hover:shadow-xl"
                 onClick={() => setSelectedSticker(sticker)}
               >
-                <Image src={sticker} alt={`Sticker ${index + 1}`} fill sizes="(max-width: 768px) 10vw, 5vw" className="object-cover bg-white" />
+                <Image src={sticker} alt={`Sticker ${index + 1}`} fill sizes="(max-width: 768px) 30vw, 10vw" className="object-cover bg-white" />
               </div>
             ))}
           </div>
