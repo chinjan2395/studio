@@ -14,26 +14,26 @@ type AppState = 'initial' | 'loading' | 'generated';
 export default function Home() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const stickerParam = searchParams.get('sticker');
+  const analysisParam = searchParams.get('analysis');
   
   const getInitialState = (): AppState => {
-    if (stickerParam) {
+    if (analysisParam) {
       return 'generated';
     }
     return 'initial';
   };
 
   const [appState, setAppState] = useState<AppState>(getInitialState());
-  const [sticker, setSticker] = useState<string>(stickerParam || '');
+  const [analysis, setAnalysis] = useState<string>(analysisParam || '');
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
 
-  const handleGenerateSticker = async (photoDataUri: string) => {
+  const handleGenerate = async (photoDataUri: string) => {
     setAppState('loading');
     startTransition(async () => {
       const result = await generateStickerAction(photoDataUri);
 
-      if (result.error || !result.sticker) {
+      if (result.error || !result.analysis) {
         toast({
           title: 'Oh no! Something went wrong.',
           description: result.error,
@@ -42,29 +42,29 @@ export default function Home() {
         setAppState('initial');
         router.push('/');
       } else {
-        setSticker(result.sticker);
+        setAnalysis(result.analysis);
         setAppState('generated');
-        router.push(`/?sticker=${encodeURIComponent(result.sticker)}`);
+        router.push(`/?analysis=${encodeURIComponent(result.analysis)}`);
       }
     });
   };
 
   const handleStartOver = () => {
     setAppState('initial');
-    setSticker('');
+    setAnalysis('');
     router.push('/');
   };
 
   const renderContent = () => {
     switch (appState) {
       case 'initial':
-        return <PhotoUpload onGenerate={handleGenerateSticker} />;
+        return <PhotoUpload onGenerate={handleGenerate} />;
       case 'loading':
         return <LoadingState />;
       case 'generated':
-        return <StickerDisplay sticker={sticker} onStartOver={handleStartOver} />;
+        return <StickerDisplay analysis={analysis} onStartOver={handleStartOver} />;
       default:
-        return <PhotoUpload onGenerate={handleGenerateSticker} />;
+        return <PhotoUpload onGenerate={handleGenerate} />;
     }
   };
 

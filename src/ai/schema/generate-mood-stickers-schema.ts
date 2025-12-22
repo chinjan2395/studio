@@ -1,24 +1,24 @@
 /**
- * @fileOverview Schemas and types for the mood sticker generation flow.
+ * @fileOverview Schemas and types for the image analysis flow.
  *
- * - GenerateMoodStickerInputSchema - The Zod schema for the input of the generateMoodSticker function.
- * - GenerateMoodStickerInput - The input type for the generateMoodSticker function.
- * - GenerateMoodStickerOutputSchema - The Zod schema for the output of the generateMoodSticker function.
- * - GenerateMoodStickerOutput - The return type for the generateMoodSticker function.
+ * - AnalyzeImageInputSchema - The Zod schema for the input of the analyzeImage function.
+ * - AnalyzeImageInput - The input type for the analyzeImage function.
+ * - AnalyzeImageOutputSchema - The Zod schema for the output of the analyzeImage function.
+ * - AnalyzeImageOutput - The return type for the analyzeImage function.
  */
 
 import {z} from 'genkit';
 
-export const GenerateMoodStickerInputSchema = z.object({
+export const AnalyzeImageInputSchema = z.object({
   photoDataUri: z
     .string()
     .describe(
-      "A photo to use as the base for generating mood stickers, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'." // prettier-ignore
+      "A photo to use as the base for analysis, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'." // prettier-ignore
     ),
 });
-export type GenerateMoodStickerInput = z.infer<typeof GenerateMoodStickerInputSchema>;
+export type AnalyzeImageInput = z.infer<typeof AnalyzeImageInputSchema>;
 
-export const GenerateMoodStickerOutputSchema = z.object({
-  stickerDataUri: z.string().describe('A data URI representing the mood sticker.'),
+export const AnalyzeImageOutputSchema = z.object({
+  analysis: z.string().describe('A text analysis of the image.'),
 });
-export type GenerateMoodStickerOutput = z.infer<typeof GenerateMoodStickerOutputSchema>;
+export type AnalyzeImageOutput = z.infer<typeof AnalyzeImageOutputSchema>;

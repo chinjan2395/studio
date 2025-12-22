@@ -1,39 +1,39 @@
 'use server';
 
 /**
- * @fileOverview Generates a sticker from a user-uploaded photo.
+ * @fileOverview Generates a textual analysis from a user-uploaded photo.
  *
- * - generateMoodSticker - A function that generates the mood sticker.
+ * - analyzeImage - A function that analyzes the image.
  */
 
 import {ai} from '@/ai/genkit';
-import { GenerateMoodStickerInput, GenerateMoodStickerInputSchema, GenerateMoodStickerOutput, GenerateMoodStickerOutputSchema } from '@/ai/schema/generate-mood-stickers-schema';
+import { AnalyzeImageInput, AnalyzeImageInputSchema, AnalyzeImageOutput, AnalyzeImageOutputSchema } from '@/ai/schema/analyze-image-schema';
 
-export async function generateMoodSticker(input: GenerateMoodStickerInput): Promise<GenerateMoodStickerOutput> {
-  return generateMoodStickerFlow(input);
+export async function analyzeImage(input: AnalyzeImageInput): Promise<AnalyzeImageOutput> {
+  return analyzeImageFlow(input);
 }
 
-const generateMoodStickerFlow = ai.defineFlow(
+const analyzeImageFlow = ai.defineFlow(
   {
-    name: 'generateMoodStickerFlow',
-    inputSchema: GenerateMoodStickerInputSchema,
-    outputSchema: GenerateMoodStickerOutputSchema,
+    name: 'analyzeImageFlow',
+    inputSchema: AnalyzeImageInputSchema,
+    outputSchema: AnalyzeImageOutputSchema,
   },
   async (input) => {
-    const { media } = await ai.generate({
+    const { text } = await ai.generate({
       model: 'googleai/gemini-1.5-flash',
       prompt: [
-        {text: 'Generate a chubby-style sticker depicting a happy mood, based on the person in this photo.'},
+        {text: 'Analyze the person in this photo and provide a short, unique, and interesting observation about them in a single sentence.'},
         {media: {url: input.photoDataUri}}
       ]
     });
 
-    const stickerDataUri = media?.url;
+    const analysis = text();
     
-    if (!stickerDataUri) {
-        throw new Error('Sticker generation failed to produce an output.');
+    if (!analysis) {
+        throw new Error('Image analysis failed to produce an output.');
     }
 
-    return { stickerDataUri };
+    return { analysis };
   }
 );
