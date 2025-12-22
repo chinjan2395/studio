@@ -1,17 +1,17 @@
 'use server';
 
-import { generateMoodStickers } from '@/ai/flows/generate-mood-stickers';
+import { generateMoodSticker } from '@/ai/flows/generate-mood-stickers';
 
-export async function generateStickersAction(photoDataUri: string) {
+export async function generateStickerAction(photoDataUri: string) {
   try {
-    const result = await generateMoodStickers({ photoDataUri });
-    return { stickers: result.stickerGrid, error: null };
+    const result = await generateMoodSticker({ photoDataUri });
+    return { sticker: result.stickerDataUri, error: null };
   } catch (error) {
     console.error('Sticker generation failed:', error);
     // Provide a more user-friendly error message.
     return {
-      stickers: null,
-      error: 'An unexpected error occurred while generating stickers. Please try again later.',
+      sticker: null,
+      error: 'An unexpected error occurred while generating the sticker. Please try again later.',
     };
   }
 }

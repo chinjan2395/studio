@@ -1,44 +1,32 @@
 'use server';
 
 /**
- * @fileOverview Generates a 3x3 grid of mood stickers from a user-uploaded photo.
+ * @fileOverview Generates a sticker from a user-uploaded photo.
  *
- * - generateMoodStickers - A function that generates the mood sticker grid.
- * - GenerateMoodStickersInput - The input type for the generateMoodStickers function.
- * - GenerateMoodStickersOutput - The return type for the generateMoodStickers function.
+ * - generateMoodSticker - A function that generates the mood sticker.
+ * - GenerateMoodStickerInput - The input type for the generateMoodSticker function.
+ * - GenerateMoodStickerOutput - The return type for the generateMoodSticker function.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-const Moods = [
-  'angry',
-  'happy',
-  'sad',
-  'missed',
-  'obsessed',
-  'crying',
-  'loved',
-  'annoyed',
-  'cheerful',
-];
-
-const GenerateMoodStickersInputSchema = z.object({
+const GenerateMoodStickerInputSchema = z.object({
   photoDataUri: z
     .string()
     .describe(
       'A photo to use as the base for generating mood stickers, as a data URI that must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.' // prettier-ignore
     ),
 });
-export type GenerateMoodStickersInput = z.infer<typeof GenerateMoodStickersInputSchema>;
+export type GenerateMoodStickerInput = z.infer<typeof GenerateMoodStickerInputSchema>;
 
-const GenerateMoodStickersOutputSchema = z.object({
-  stickerGrid: z.array(z.string()).describe('An array of 9 data URIs representing the 3x3 grid of mood stickers.'),
+const GenerateMoodStickerOutputSchema = z.object({
+  stickerDataUri: z.string().describe('A data URI representing the mood sticker.'),
 });
-export type GenerateMoodStickersOutput = z.infer<typeof GenerateMoodStickersOutputSchema>;
+export type GenerateMoodStickerOutput = z.infer<typeof GenerateMoodStickerOutputSchema>;
 
-export async function generateMoodStickers(input: GenerateMoodStickersInput): Promise<GenerateMoodStickersOutput> {
-  return generateMoodStickersFlow(input);
+export async function generateMoodSticker(input: GenerateMoodStickerInput): Promise<GenerateMoodStickerOutput> {
+  return generateMoodStickerFlow(input);
 }
 
 const generateMoodStickerPrompt = ai.definePrompt({
@@ -49,26 +37,24 @@ const generateMoodStickerPrompt = ai.definePrompt({
   model: 'googleai/imagen-4.0-fast-generate-001',
 });
 
-const generateMoodStickersFlow = ai.defineFlow(
+const generateMoodStickerFlow = ai.defineFlow(
   {
-    name: 'generateMoodStickersFlow',
-    inputSchema: GenerateMoodStickersInputSchema,
-    outputSchema: GenerateMoodStickersOutputSchema,
+    name: 'generateMoodStickerFlow',
+    inputSchema: GenerateMoodStickerInputSchema,
+    outputSchema: GenerateMoodStickerOutputSchema,
   },
   async (input) => {
-    const stickerPromises = Moods.map(mood => 
-      generateMoodStickerPrompt({
+    const result = await generateMoodStickerPrompt({
         photoDataUri: input.photoDataUri,
-        mood: mood,
-      })
-    );
+        mood: 'happy',
+    });
 
-    const results = await Promise.all(stickerPromises);
+    const stickerDataUri = result.output?.stickerDataUri;
     
-    const stickerGrid = results
-      .map(result => result.output?.stickerDataUri)
-      .filter((uri): uri is string => !!uri);
+    if (!stickerDataUri) {
+        throw new Error('Sticker generation failed to produce an output.');
+    }
 
-    return { stickerGrid };
+    return { stickerDataUri };
   }
 );
