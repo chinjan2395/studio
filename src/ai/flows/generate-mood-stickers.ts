@@ -21,7 +21,7 @@ const analyzeImageFlow = ai.defineFlow(
   },
   async (input) => {
     const { text } = await ai.generate({
-      model: 'googleai/gemini-1.5-flash',
+      model: 'googleai/gemini-pro',
       prompt: [
         {text: 'Analyze the person in this photo and provide a short, unique, and interesting observation about them in a single sentence.'},
         {media: {url: input.photoDataUri}}
