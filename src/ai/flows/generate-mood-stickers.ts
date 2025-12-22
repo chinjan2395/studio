@@ -54,17 +54,17 @@ const generateMoodStickersFlow = ai.defineFlow(
     inputSchema: GenerateMoodStickersInputSchema,
     outputSchema: GenerateMoodStickersOutputSchema,
   },
-  async input => {
-    const stickerPromises = Moods.map(mood =>
-      generateMoodStickerPrompt({
+  async (input) => {
+    const stickerGrid: string[] = [];
+    for (const mood of Moods) {
+      const result = await generateMoodStickerPrompt({
         photoDataUri: input.photoDataUri,
         mood: mood,
-      })
-    );
-
-    const stickerResults = await Promise.all(stickerPromises);
-    const stickerGrid = stickerResults.map(result => result.output!.stickerDataUri);
-
-    return {stickerGrid};
+      });
+      if (result.output?.stickerDataUri) {
+        stickerGrid.push(result.output.stickerDataUri);
+      }
+    }
+    return { stickerGrid };
   }
 );
