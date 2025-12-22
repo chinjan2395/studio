@@ -28,7 +28,7 @@ const analyzeImageFlow = ai.defineFlow(
       ]
     });
 
-    const analysis = text();
+    const analysis = text;
     
     if (!analysis) {
         throw new Error('Image analysis failed to produce an output.');
