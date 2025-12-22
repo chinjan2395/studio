@@ -21,11 +21,11 @@ const generateMoodStickerFlow = ai.defineFlow(
   },
   async (input) => {
     const { media } = await ai.generate({
-      model: 'googleai/gemini-1.5-flash-preview-0514',
-      prompt: `Generate a chubby-style sticker depicting a happy mood. The sticker should be based on the style of the person in this photo: {{media url=photoDataUri}}. Use vibrant pastel colors. The output should be an image.`,
-      input: {
-          photoDataUri: input.photoDataUri
-      }
+      model: 'googleai/gemini-1.5-flash',
+      prompt: [
+        {text: 'Generate a chubby-style sticker depicting a happy mood, based on the person in this photo.'},
+        {media: {url: input.photoDataUri}}
+      ]
     });
 
     const stickerDataUri = media?.url;
