@@ -46,6 +46,7 @@ const generateMoodStickerPrompt = ai.definePrompt({
   input: {schema: z.object({photoDataUri: z.string(), mood: z.string()})},
   output: {schema: z.object({stickerDataUri: z.string().describe('A data URI representing the mood sticker.')})},
   prompt: `Generate a chubby-style sticker depicting the following mood: {{{mood}}}. The sticker should be based on the style of the person in this photo: {{media url=photoDataUri}}. Use vibrant pastel colors.`,
+  model: 'googleai/imagen-4.0-fast-generate-001',
 });
 
 const generateMoodStickersFlow = ai.defineFlow(
@@ -55,16 +56,19 @@ const generateMoodStickersFlow = ai.defineFlow(
     outputSchema: GenerateMoodStickersOutputSchema,
   },
   async (input) => {
-    const stickerGrid: string[] = [];
-    for (const mood of Moods) {
-      const result = await generateMoodStickerPrompt({
+    const stickerPromises = Moods.map(mood => 
+      generateMoodStickerPrompt({
         photoDataUri: input.photoDataUri,
         mood: mood,
-      });
-      if (result.output?.stickerDataUri) {
-        stickerGrid.push(result.output.stickerDataUri);
-      }
-    }
+      })
+    );
+
+    const results = await Promise.all(stickerPromises);
+    
+    const stickerGrid = results
+      .map(result => result.output?.stickerDataUri)
+      .filter((uri): uri is string => !!uri);
+
     return { stickerGrid };
   }
 );
